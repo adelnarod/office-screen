@@ -231,7 +231,7 @@
         (g.refs.length ? '<span class="ref">' + esc(g.refs.join(", ")) + "</span>" : "") +
         '<span class="cnt">' + g.items.length + (g.items.length === 1 ? " item" : " items") + "</span></div>" +
         g.items.map(function (it) {
-          var v = it.instage || 0;
+          var v = (it.progress != null ? it.progress : it.instage) || 0;  // item progress %, as on the Item Progress tab
           return '<div class="item"><span class="nm">' + esc(it.name) + "</span>" +
             (it.qty ? '<span class="q">' + esc(it.qty) + "</span>" : "") +
             (it.stage !== "Production" ? '<span class="tag">' + esc(it.stage) + "</span>" : "") +
