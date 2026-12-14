@@ -153,12 +153,38 @@
   var PILL = { "Late": ["var(--red)", "#fff"], "At risk": ["var(--orange)", "#fff"], "Behind": ["var(--amber)", "#1F2433"],
                "On track": ["var(--green)", "#fff"], "No date": ["#E3E5EE", "#4A5068"] };
 
+  // Screen size: some TV browsers report a wider window than they show, so take the smallest
+  // reported size. A fixed size can be forced with ?size=960x540 (remembered), ?size=auto clears it.
+  var SIZE_KEY = "ld-screen-size";
+  (function () {
+    var m = /[?&]size=([^&]+)/.exec(location.search);
+    if (!m) return;
+    try { if (m[1] === "auto") localStorage.removeItem(SIZE_KEY); else localStorage.setItem(SIZE_KEY, m[1]); } catch (e) {}
+  })();
+  function viewSize() {
+    var forced = null;
+    try { forced = localStorage.getItem(SIZE_KEY); } catch (e) {}
+    var f = forced && /^(\d+)x(\d+)$/.exec(forced);
+    if (f) return [+f[1], +f[2]];
+    var de = document.documentElement, vv = window.visualViewport;
+    var ws = [window.innerWidth, de.clientWidth, vv && vv.width].filter(function (x) { return x > 0; });
+    var hs = [window.innerHeight, de.clientHeight, vv && vv.height].filter(function (x) { return x > 0; });
+    return [Math.min.apply(null, ws), Math.min.apply(null, hs)];
+  }
   function fit() {
-    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
-    var st = $("stage");
-    st.style.transform = "translate(" + ((window.innerWidth - 1920 * s) / 2) + "px," + ((window.innerHeight - 1080 * s) / 2) + "px) scale(" + s + ")";
+    var v = viewSize(), w = v[0], h = v[1];
+    var s = Math.min(w / 1920, h / 1080);
+    $("stage").style.transform = "translate(" + ((w - 1920 * s) / 2) + "px," + ((h - 1080 * s) / 2) + "px) scale(" + s + ")";
+    if (/[?&]info/.test(location.search)) {
+      var de = document.documentElement, vv = window.visualViewport;
+      $("foot").textContent = "inner " + window.innerWidth + "x" + window.innerHeight + " | client " + de.clientWidth + "x" + de.clientHeight +
+        " | visual " + (vv ? Math.round(vv.width) + "x" + Math.round(vv.height) : "n/a") + " | screen " + screen.width + "x" + screen.height +
+        " | used " + w + "x" + h;
+    }
   }
   window.addEventListener("resize", fit);
+  if (window.visualViewport) visualViewport.addEventListener("resize", fit);
+  setInterval(fit, 3000);   // TV browsers sometimes settle their size late
 
   // ---------- decryption ----------
   function decrypt(blob, password) {
@@ -230,6 +256,7 @@
 
     $("foot").textContent = "Source: master weekly progress report, week ending " + (d.week_ending || "–");
     setupScroll("prodtrack"); setupScroll("sitetrack");
+    fit();
   }
 
   // ---------- slow scrolling ----------
