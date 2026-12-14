@@ -118,7 +118,7 @@
   <div class="stages" id="stages"></div>
   <main>
     <section class="panel prod">
-      <h2>In production <span id="prodsub"></span></h2>
+      <h2>Items in progress <span id="prodsub"></span></h2>
       <div class="viewport"><div class="track" id="prodtrack"></div></div>
     </section>
     <section class="panel sites">
@@ -234,7 +234,7 @@
           var v = (it.progress != null ? it.progress : it.instage) || 0;  // item progress %, as on the Item Progress tab
           return '<div class="item"><span class="nm">' + esc(it.name) + "</span>" +
             (it.qty ? '<span class="q">' + esc(it.qty) + "</span>" : "") +
-            (it.stage !== "Production" ? '<span class="tag">' + esc(it.stage) + "</span>" : "") +
+            '<span class="tag">' + esc(it.stage) + "</span>" +   // every stage is listed, so always show it
             (it.owner ? '<span class="own">' + esc(it.owner) + "</span>" : "") +
             '<span class="mini' + (v ? "" : " zero") + '"><span class="b"><i style="width:' + Math.round(v * 100) + '%"></i></span>' +
             '<span class="p">' + pct(v) + "</span></span></div>";
