@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Screen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #283171; --midnight: #051F46; --ink: #1F2433; --grey: #6B7085;
+    --line: #E3E5EE; --bg: #F3F4F8; --card: #FFFFFF;
+    --red: #C62828; --orange: #E8710A; --amber: #F2A900; --lgreen: #7CB342; --green: #2E7D32; --muted: #9A9FB2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--midnight); }
+  body { font-family: Montserrat, "Helvetica Neue", Arial, sans-serif; color: var(--ink); }
+
+  /* Fixed 1920x1080 stage, scaled to fit any TV viewport */
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0;
+           background: var(--bg); display: none; flex-direction: column; }
+  #stage.on { display: flex; }
+
+  header { height: 112px; background: #fff; border-bottom: 4px solid var(--navy);
+           display: flex; align-items: center; padding: 0 48px; gap: 40px; flex: none; }
+  header .logo svg { height: 52px; width: auto; display: block; }
+  header h1 { font-size: 34px; font-weight: 700; color: var(--navy); letter-spacing: .2px; }
+  header .meta { margin-left: auto; text-align: right; color: var(--grey); font-size: 20px; line-height: 1.45; }
+  header .meta b { color: var(--navy); font-weight: 700; }
+  header .stale { color: var(--red); font-weight: 700; }
+
+  .stages { display: flex; gap: 16px; padding: 22px 48px 0; flex: none; }
+  .tile { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+          padding: 12px 18px 14px; }
+  .tile .n { font-size: 44px; font-weight: 700; color: var(--navy); line-height: 1.05; }
+  .tile .l { font-size: 18px; font-weight: 500; color: var(--grey); margin-top: 2px; white-space: nowrap; }
+  .tile.hi { background: var(--navy); border-color: var(--navy); }
+  .tile.hi .n, .tile.hi .l { color: #fff; }
+  .tile.warn .n { color: var(--orange); }
+
+  main { flex: 1; display: flex; gap: 24px; padding: 22px 48px 22px; min-height: 0; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+           display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  .panel.prod { flex: 58; }
+  .panel.sites { flex: 42; }
+  .panel h2 { flex: none; display: flex; align-items: baseline; gap: 14px; padding: 18px 28px 14px;
+              border-bottom: 2px solid var(--line); font-size: 28px; font-weight: 700; color: var(--navy); }
+  .panel h2 span { font-size: 20px; font-weight: 500; color: var(--grey); }
+  .viewport { flex: 1; overflow: hidden; position: relative; }
+  .viewport::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40px;
+                     background: linear-gradient(rgba(255,255,255,0), #fff); pointer-events: none; }
+  .track { will-change: transform; }
+
+  /* Production list */
+  .grp { padding: 14px 28px 6px; }
+  .grp-h { display: flex; align-items: baseline; gap: 12px; font-size: 24px; font-weight: 700; color: var(--navy);
+           padding-bottom: 6px; }
+  .grp-h .ref { font-size: 17px; font-weight: 500; color: var(--grey); }
+  .grp-h .cnt { margin-left: auto; font-size: 17px; font-weight: 600; color: var(--grey); }
+  .item { display: flex; align-items: center; gap: 16px; padding: 7px 0 7px 16px; border-left: 4px solid var(--line);
+          font-size: 22px; }
+  .item .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item .q { color: var(--grey); font-weight: 600; font-size: 19px; }
+  .item .tag { font-size: 15px; font-weight: 700; color: #fff; background: var(--navy); border-radius: 4px; padding: 2px 8px; }
+  .item .own { color: var(--grey); font-size: 18px; }
+  .mini { display: flex; align-items: center; gap: 10px; width: 210px; flex: none; }
+  .mini .b { flex: 1; height: 12px; background: var(--line); border-radius: 6px; overflow: hidden; }
+  .mini .b i { display: block; height: 100%; background: var(--navy); border-radius: 6px; }
+  .mini .p { width: 58px; text-align: right; font-size: 19px; font-weight: 600; color: var(--navy); }
+  .mini.zero .p { color: var(--muted); }
+
+  /* Sites list */
+  .site { display: flex; align-items: center; gap: 18px; padding: 13px 28px; border-bottom: 1px solid var(--line); }
+  .site .who { flex: 1; min-width: 0; }
+  .site .nm { font-size: 23px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .site .sub { font-size: 17px; color: var(--grey); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar { width: 190px; flex: none; }
+  .bar .b { height: 16px; background: var(--line); border-radius: 8px; overflow: hidden; }
+  .bar .b i { display: block; height: 100%; border-radius: 8px; }
+  .bar .t { display: flex; justify-content: space-between; font-size: 17px; margin-top: 4px; }
+  .bar .t b { font-weight: 700; color: var(--ink); }
+  .mv { color: var(--muted); }
+  .mv.up { color: var(--green); font-weight: 700; }
+  .mv.down { color: var(--red); font-weight: 700; }
+  .pill { width: 118px; flex: none; text-align: center; font-size: 16px; font-weight: 700; border-radius: 20px;
+          padding: 6px 0; color: #fff; }
+
+  footer { height: 40px; flex: none; background: var(--midnight); color: #fff; display: flex; align-items: center;
+           justify-content: space-between; padding: 0 48px; font-size: 16px; opacity: .95; }
+
+  /* Lock screen */
+  #lock { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: var(--midnight); }
+  #lock.on { display: flex; }
+  #lock form { background: #fff; border-radius: 14px; padding: 40px 44px; width: 460px; max-width: 92vw; }
+  #lock h1 { font-size: 24px; color: var(--navy); margin-bottom: 18px; }
+  #lock input { width: 100%; font: inherit; font-size: 22px; padding: 12px 14px; border: 2px solid var(--line); border-radius: 8px; }
+  #lock input:focus { outline: none; border-color: var(--navy); }
+  #lock button { margin-top: 16px; width: 100%; font: inherit; font-size: 20px; font-weight: 700; color: #fff;
+                 background: var(--navy); border: 0; border-radius: 8px; padding: 12px; }
+  #lock .err { color: var(--red); font-size: 17px; margin-top: 12px; min-height: 22px; }
+</style>
+</head>
+<body>
+<div id="lock"><form id="lockform" autocomplete="off">
+  <h1>Enter the screen password</h1>
+  <input id="pw" type="password" autofocus>
+  <button type="submit">Unlock</button>
+  <div class="err" id="err"></div>
+</form></div>
+
+<div id="stage">
+  <header>
+    <div class="logo" id="logo"></div>
+    <h1>Production and sites</h1>
+    <div class="meta" id="meta"></div>
+  </header>
+  <div class="stages" id="stages"></div>
+  <main>
+    <section class="panel prod">
+      <h2>In production <span id="prodsub"></span></h2>
+      <div class="viewport"><div class="track" id="prodtrack"></div></div>
+    </section>
+    <section class="panel sites">
+      <h2>Sites <span id="sitesub"></span></h2>
+      <div class="viewport"><div class="track" id="sitetrack"></div></div>
+    </section>
+  </main>
+  <footer><span>Ligne Doran Contracting Co. Ltd</span><span id="foot"></span></footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "ld-screen-pw";
+  var REFRESH_MS = 10 * 60 * 1000;   // check for new data every 10 minutes
+  var SPEED = 28;                    // scroll speed, px per second at 1920 width
+  var HOLD_MS = 4000;                // pause at the top of each loop
+  var STALE_DAYS = 8;
+  var currentCt = null;
+
+  // ---------- helpers ----------
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function b64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function pct(v) { return v == null ? "–" : Math.round(v * 100) + "%"; }
+  function barColour(v) {
+    if (v == null) return "var(--muted)";
+    if (v >= 1) return "var(--green)"; if (v >= .75) return "var(--lgreen)";
+    if (v >= .5) return "var(--amber)"; if (v >= .25) return "var(--orange)"; return "var(--red)";
+  }
+  var PILL = { "Late": ["var(--red)", "#fff"], "At risk": ["var(--orange)", "#fff"], "Behind": ["var(--amber)", "#1F2433"],
+               "On track": ["var(--green)", "#fff"], "No date": ["#E3E5EE", "#4A5068"] };
+
+  function fit() {
+    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    var st = $("stage");
+    st.style.transform = "translate(" + ((window.innerWidth - 1920 * s) / 2) + "px," + ((window.innerHeight - 1080 * s) / 2) + "px) scale(" + s + ")";
+  }
+  window.addEventListener("resize", fit);
+
+  // ---------- decryption ----------
+  function decrypt(blob, password) {
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"])
+      .then(function (base) {
+        return crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(blob.salt), iterations: blob.iter, hash: "SHA-256" },
+          base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+      })
+      .then(function (key) { return crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(blob.iv) }, key, b64(blob.ct)); })
+      .then(function (buf) {
+        if (!blob.z) return new TextDecoder().decode(buf);
+        var stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"));
+        return new Response(stream).text();
+      })
+      .then(function (txt) { return JSON.parse(txt); });
+  }
+
+  // ---------- rendering ----------
+  var lastData = null;
+  function meta(d) {
+    var gen = new Date(d.generated), now = new Date();
+    var ageDays = (now - gen) / 86400000;
+    var genTxt = gen.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + ", " +
+                 gen.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    $("meta").innerHTML = "Week ending <b>" + esc(d.week_ending || "–") + "</b><br>" +
+      (ageDays > STALE_DAYS ? '<span class="stale">Not updated for ' + Math.floor(ageDays) + " days</span>"
+                            : "Updated " + esc(genTxt));
+  }
+
+  function render(d) {
+    lastData = d;
+    if (d.logo && !$("logo").innerHTML) $("logo").innerHTML = d.logo;
+    meta(d);
+
+    $("stages").innerHTML = d.stages.map(function (s) {
+      var cls = s.stage === "Production" ? " hi" : (s.stage === "To confirm" ? " warn" : "");
+      return '<div class="tile' + cls + '"><div class="n">' + s.count + '</div><div class="l">' + esc(s.stage) + "</div></div>";
+    }).join("");
+
+    $("prodsub").textContent = d.production_count + " items, " + d.production.length + " projects";
+    $("prodtrack").innerHTML = d.production.map(function (g) {
+      return '<div class="grp"><div class="grp-h">' + esc(g.project) +
+        (g.refs.length ? '<span class="ref">' + esc(g.refs.join(", ")) + "</span>" : "") +
+        '<span class="cnt">' + g.items.length + (g.items.length === 1 ? " item" : " items") + "</span></div>" +
+        g.items.map(function (it) {
+          var v = it.instage || 0;
+          return '<div class="item"><span class="nm">' + esc(it.name) + "</span>" +
+            (it.qty ? '<span class="q">' + esc(it.qty) + "</span>" : "") +
+            (it.stage !== "Production" ? '<span class="tag">' + esc(it.stage) + "</span>" : "") +
+            (it.owner ? '<span class="own">' + esc(it.owner) + "</span>" : "") +
+            '<span class="mini' + (v ? "" : " zero") + '"><span class="b"><i style="width:' + Math.round(v * 100) + '%"></i></span>' +
+            '<span class="p">' + pct(v) + "</span></span></div>";
+        }).join("") + "</div>";
+    }).join("");
+
+    $("sitesub").textContent = d.sites.length + " active, by status";
+    $("sitetrack").innerHTML = d.sites.map(function (s) {
+      var p = PILL[s.status] || PILL["No date"];
+      var mv = s.moved == null ? "" : (s.moved > 0 ? '<span class="mv up">+' + s.moved + " pts</span>"
+             : s.moved < 0 ? '<span class="mv down">' + s.moved + " pts</span>" : '<span class="mv">no change</span>');
+      var stage = s.stage === "Drawings & Approval" ? "Drawings" : s.stage;
+      var sub = [s.ref, stage, s.end ? "Due " + s.end : ""].filter(Boolean).map(esc).join("  ·  ");
+      return '<div class="site"><div class="who"><div class="nm">' + esc(s.name) + '</div><div class="sub">' + sub + "</div></div>" +
+        '<div class="bar"><div class="b"><i style="width:' + Math.round((s.overall || 0) * 100) + "%;background:" + barColour(s.overall) + '"></i></div>' +
+        '<div class="t"><b>' + pct(s.overall) + "</b>" + mv + "</div></div>" +
+        '<div class="pill" style="background:' + p[0] + ";color:" + p[1] + '">' + esc(s.status) + "</div></div>";
+    }).join("");
+
+    $("foot").textContent = "Source: master weekly progress report, week ending " + (d.week_ending || "–");
+    setupScroll("prodtrack"); setupScroll("sitetrack");
+  }
+
+  // ---------- slow scrolling ----------
+  var scrollers = {};
+  function setupScroll(id) {
+    var track = $(id), vp = track.parentNode;
+    track.style.transform = "translate3d(0,0,0)";
+    var orig = track.innerHTML;
+    var h = track.scrollHeight;
+    if (h <= vp.clientHeight) { scrollers[id] = null; return; }
+    track.innerHTML = orig + '<div style="height:60px"></div>' + orig;   // second copy for a seamless loop
+    scrollers[id] = { track: track, loop: h + 60, y: 0, holdUntil: performance.now() + HOLD_MS };
+  }
+  var last = performance.now();
+  function tick(t) {
+    var dt = Math.min(100, t - last); last = t;
+    for (var id in scrollers) {
+      var s = scrollers[id]; if (!s) continue;
+      if (t < s.holdUntil) continue;
+      s.y += SPEED * dt / 1000;
+      if (s.y >= s.loop) { s.y = 0; s.holdUntil = t + HOLD_MS; }
+      s.track.style.transform = "translate3d(0," + (-s.y).toFixed(1) + "px,0)";
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // ---------- unlock and refresh ----------
+  function show(d) { $("lock").classList.remove("on"); $("stage").classList.add("on"); fit(); render(d); }
+  function askPassword(msg) {
+    $("stage").classList.remove("on"); $("lock").classList.add("on");
+    $("err").textContent = msg || ""; $("pw").value = ""; $("pw").focus();
+  }
+  function tryOpen(blob, pw, fromStorage) {
+    return decrypt(blob, pw).then(function (d) {
+      try { localStorage.setItem(KEY, pw); } catch (e) {}
+      currentCt = blob.ct; show(d);
+    }, function () {
+      if (fromStorage) { try { localStorage.removeItem(KEY); } catch (e) {} askPassword("The password has changed. Please enter the new one."); }
+      else askPassword("Incorrect password.");
+    });
+  }
+  $("lockform").addEventListener("submit", function (e) {
+    e.preventDefault(); $("err").textContent = "Checking…";
+    tryOpen(window.SCREEN_DATA, $("pw").value, false);
+  });
+
+  function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+
+  function refresh() {
+    var sc = document.createElement("script");
+    sc.src = "data.js?v=" + Date.now();
+    sc.onload = function () {
+      var blob = window.SCREEN_DATA, pw = stored();
+      if (blob && blob.ct !== currentCt && pw) tryOpen(blob, pw, true);
+      sc.parentNode.removeChild(sc);
+    };
+    sc.onerror = function () { sc.parentNode.removeChild(sc); };   // offline: keep showing the last data
+    document.head.appendChild(sc);
+  }
+
+  function start() {
+    if (!window.SCREEN_DATA) { askPassword("No data found."); return; }
+    if (!window.DecompressionStream) { askPassword("This browser is too old for the screen. Please update it."); return; }
+    if (!window.crypto || !crypto.subtle) { askPassword("This browser cannot unlock the page (it must be opened over https)."); return; }
+    var pw = stored();
+    if (pw) tryOpen(window.SCREEN_DATA, pw, true); else askPassword();
+    requestAnimationFrame(tick);
+    setInterval(refresh, REFRESH_MS);
+    setInterval(function () { if (lastData) meta(lastData); }, 60 * 60 * 1000);   // so the stale warning appears on time
+  }
+
+  if (window.SCREEN_DATA) { start(); return; }   // single-file preview: data already inline
+  var s = document.createElement("script");
+  s.src = "data.js?v=" + Date.now();
+  s.onload = start;
+  s.onerror = function () { askPassword("Could not load the data. Check the connection."); };
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
